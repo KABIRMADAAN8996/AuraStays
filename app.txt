@@ -1,0 +1,7 @@
+Model1 : Listing
+-> title - String
+->description - String
+->image - url
+->price - number
+->location - String
+->country - String
