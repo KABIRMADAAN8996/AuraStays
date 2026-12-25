@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Stays — Interactive README & Project Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+                    },
+                    colors: {
+                        gh: {
+                            bg: '#0d1117',
+                            surface: '#161b22',
+                            border: '#30363d',
+                            text: '#c9d1d9',
+                            muted: '#8b949e',
+                            accent: '#58a6ff',
+                            green: '#238636',
+                            greenHover: '#2ea043',
+                            purple: '#8957e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(139, 148, 158, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 148, 158, 0.5);
+        }
+        .glass-card {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-gh-bg dark:text-gh-text font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+    <header class="sticky top-0 z-40 border-b border-slate-200 dark:border-gh-border bg-white/80 dark:bg-gh-bg/80 glass-card">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose-500 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                    <i data-lucide="compass" class="w-5 h-5"></i>
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-1.5 text-sm sm:text-base font-semibold tracking-tight truncate">
+                        <span class="text-slate-500 dark:text-gh-muted font-normal">kabir-madaan</span>
+                        <span class="text-slate-400 dark:text-gh-muted">/</span>
+                        <span class="text-slate-900 dark:text-white truncate">aura-stays</span>
+                        <span class="hidden sm:inline-flex ml-2 items-center px-2 py-0.5 rounded-full text-xs font-medium border border-slate-200 dark:border-gh-border text-slate-600 dark:text-gh-muted">Public</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-gh-muted">
+                <a href="#explorer" class="hover:text-slate-900 dark:hover:text-white transition-colors">Explorer</a>
+                <a href="#stack" class="hover:text-slate-900 dark:hover:text-white transition-colors">Tech Stack</a>
+                <a href="#setup" class="hover:text-slate-900 dark:hover:text-white transition-colors">Setup & .env</a>
+            </nav>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openExportModal()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all active:scale-95">
+                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Export README.md</span>
+                    <span class="sm:hidden">Export</span>
+                </button>
+                <button onclick="toggleTheme()" id="themeToggleBtn" aria-label="Toggle dark and light mode" class="p-2 rounded-lg border border-slate-200 dark:border-gh-border bg-white dark:bg-gh-surface text-slate-700 dark:text-gh-text hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16">
+
+        <section class="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-gh-border bg-white/70 dark:bg-gh-surface/70 glass-card p-6 sm:p-10 shadow-sm">
+            <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-rose-500/10 dark:bg-rose-500/10 blur-3xl"></div>
+
+            <div class="relative z-10 max-w-3xl">
+            
+                <div class="flex flex-wrap items-center gap-2 mb-5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Node.js
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 dark:bg-slate-700/50 dark:text-slate-200 border border-slate-200 dark:border-slate-600">
+                        Express
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 dark:bg-green-500/15 dark:text-green-300 border border-green-200 dark:border-green-500/30">
+                        MongoDB
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
+                        EJS
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+                        MVC Architecture
+                    </span>
+                </div>
+
+                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4">
+                    Aura Stays
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600 dark:text-gh-muted leading-relaxed mb-8">
+                    A full-stack vacation rental and stay booking web application built with Node.js, Express, MongoDB, and EJS. Designed around clean MVC architecture with Cloudinary image uploads, server-side Joi validation, authentication middleware, and community reviews.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="copyText('git clone https://github.com/kabir-madaan/aura-stays.git && cd aura-stays', 'Clone command copied!')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 shadow-sm transition-all active:scale-95">
+                        <i data-lucide="terminal" class="w-4 h-4"></i>
+                        <span>Copy Clone Command</span>
+                    </button>
+                    <a href="#explorer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-gh-border bg-white dark:bg-gh-bg text-slate-800 dark:text-gh-text hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all active:scale-95">
+                        <i data-lucide="folder-tree" class="w-4 h-4"></i>
+                        <span>Jump to Architecture</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="explorer" class="scroll-mt-24 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="folder-git-2" class="w-6 h-6 text-indigo-500"></i>
+                        Repository Explorer
+                    </h2>
+                    <p class="text-sm text-slate-600 dark:text-gh-muted mt-1">
+                        Click any folder or file to inspect its role, responsibilities, and architectural notes.
+                    </p>
+                </div>
+                <div class="text-xs font-mono text-slate-500 dark:text-gh-muted bg-slate-200/70 dark:bg-gh-surface px-3 py-1.5 rounded-lg border border-slate-300/60 dark:border-gh-border self-start sm:self-auto">
+                    7 folders &middot; 9 files
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- Left: Interactive Tree List -->
+                <div class="lg:col-span-5 rounded-xl border border-slate-200 dark:border-gh-border bg-white dark:bg-gh-surface overflow-hidden shadow-sm">
+                    <!-- Fake GitHub commit header -->
+                    <div class="px-4 py-3 border-b border-slate-200 dark:border-gh-border bg-slate-50 dark:bg-gh-bg/60 flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0">KM</span>
+                            <span class="font-semibold text-slate-800 dark:text-gh-text">Kabir Madaan</span>
+                            <span class="text-slate-500 dark:text-gh-muted truncate">Fix reviews length typo and show page guards</span>
+                        </div>
+                        <span class="text-slate-400 dark:text-gh-muted font-mono shrink-0 ml-2">6c83831</span>
+                    </div>
+                    <!-- Tree Items -->
+                    <ul id="fileTreeList" class="divide-y divide-slate-100 dark:divide-gh-border/60 text-sm">
+                        <!-- Populated via JS -->
+                    </ul>
+                </div>
+
+                <!-- Right: Detail Preview Panel -->
+                <div class="lg:col-span-7 rounded-xl border border-slate-200 dark:border-gh-border bg-white dark:bg-gh-surface shadow-sm overflow-hidden sticky top-24">
+                    <div id="fileDetailPanel" class="p-6 animate-fade-in">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. INTERACTIVE TECH STACK & FEATURES -->
+        <section id="stack" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="layers" class="w-6 h-6 text-rose-500"></i>
+                        Tech Stack & Features
+                    </h2>
+                    <p class="text-sm text-slate-600 dark:text-gh-muted mt-1">
+                        Filter technologies and capabilities across the Aura Stays stack.
+                    </p>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div id="stackFilterTabs" class="flex flex-wrap gap-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="stackCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- 4. INTERACTIVE ENVIRONMENT SETUP & LIVE .ENV BUILDER -->
+        <section id="setup" class="scroll-mt-24 space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="settings-2" class="w-6 h-6 text-emerald-500"></i>
+                    Environment Setup & Quick Start
+                </h2>
+                <p class="text-sm text-slate-600 dark:text-gh-muted mt-1">
+                    Toggle the environment variables you need below to generate a ready-to-use <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200 dark:bg-gh-surface">.env</code> file and copy setup commands in one click.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Left: Step-by-step Quick Start Commands -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="rounded-xl border border-slate-200 dark:border-gh-border bg-white dark:bg-gh-surface p-5 shadow-sm space-y-4">
+                        <h3 class="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs flex items-center justify-center font-bold">1</span>
+                            Install Dependencies
+                        </h3>
+                        <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-900 text-slate-100 px-3.5 py-2.5 font-mono text-xs sm:text-sm">
+                            <span class="truncate">npm install</span>
+                            <button onclick="copyText('npm install', 'Copied npm install!')" class="text-slate-400 hover:text-white shrink-0 p-1" title="Copy command">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <h3 class="font-semibold text-slate-900 dark:text-white flex items-center gap-2 pt-2">
+                            <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs flex items-center justify-center font-bold">2</span>
+                            Seed Sample Listings (Optional)
+                        </h3>
+                        <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-900 text-slate-100 px-3.5 py-2.5 font-mono text-xs sm:text-sm">
+                            <span class="truncate">node init/index.js</span>
+                            <button onclick="copyText('node init/index.js', 'Copied seed command!')" class="text-slate-400 hover:text-white shrink-0 p-1" title="Copy command">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <h3 class="font-semibold text-slate-900 dark:text-white flex items-center gap-2 pt-2">
+                            <span class="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs flex items-center justify-center font-bold">3</span>
+                            Start the Application
+                        </h3>
+                        <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-900 text-slate-100 px-3.5 py-2.5 font-mono text-xs sm:text-sm">
+                            <span class="truncate">node app.js</span>
+                            <button onclick="copyText('node app.js', 'Copied start command!')" class="text-slate-400 hover:text-white shrink-0 p-1" title="Copy command">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Live .env Generator -->
+                <div class="lg:col-span-7 rounded-xl border border-slate-200 dark:border-gh-border bg-white dark:bg-gh-surface shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-200 dark:border-gh-border flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-gh-bg/60">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="file-key-2" class="w-5 h-5 text-amber-500"></i>
+                            <h3 class="font-semibold text-slate-900 dark:text-white">Live <code class="font-mono">.env</code> Builder</h3>
+                        </div>
+                        <button onclick="copyEnvContent()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-all active:scale-95">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            Copy .env
+                        </button>
+                    </div>
+
+                    <div class="p-5 space-y-5">
+                        <!-- Toggle checkboxes -->
+                        <div id="envToggles" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Populated via JS -->
+                        </div>
+
+                        <!-- Live preview box -->
+                        <div>
+                            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-gh-muted mb-1.5">
+                                <span class="font-mono">.env</span>
+                                <span>Live Preview</span>
+                            </div>
+                            <pre id="envPreview" class="rounded-lg bg-slate-950 text-emerald-300 border border-slate-800 p-4 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-gh-border py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-gh-muted">
+            <p>Built for <span class="font-semibold text-slate-800 dark:text-gh-text">Aura Stays</span> &middot; Authored by Kabir Madaan</p>
+            <p class="text-xs">Interactive README & Architecture Explorer</p>
+        </div>
+    </footer>
+
+    <!-- Export README.md Modal -->
+    <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-gh-border bg-white dark:bg-gh-surface shadow-2xl overflow-hidden animate-fade-in">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-gh-border flex items-center justify-between">
+                <div class="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
+                    <i data-lucide="file-text" class="w-5 h-5 text-emerald-500"></i>
+                    Export README.md
+                </div>
+                <button onclick="closeExportModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1">
+                <pre id="markdownExportText" class="rounded-xl bg-slate-950 text-slate-200 border border-slate-800 p-4 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+            <div class="px-5 py-4 border-t border-slate-200 dark:border-gh-border flex flex-wrap items-center justify-end gap-3 bg-slate-50 dark:bg-gh-bg/60">
+                <button onclick="copyReadmeMarkdown()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 dark:border-gh-border bg-white dark:bg-gh-surface text-slate-800 dark:text-gh-text hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    Copy Markdown
+                </button>
+                <button onclick="downloadReadmeFile()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Download README.md
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-xl border border-slate-700/50 dark:border-slate-200">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toastMessage">Copied to clipboard!</span>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. DATA DEFINITIONS
+        // ============================================================
+
+        const repoItems = [
+            {
+                name: 'controllers',
+                type: 'folder',
+                role: 'MVC Controller Layer',
+                summary: 'Contains the core business logic and route handler functions for listings, reviews, and user authentication.',
+                responsibilities: [
+                    'Handles CRUD operations for property listings (create, read, update, delete)',
+                    'Processes user reviews creation and deletion linked to listings',
+                    'Manages signup, login, and logout controller workflows',
+                    'Coordinates database queries with Mongoose and renders EJS views'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'init',
+                type: 'folder',
+                role: 'Database Seeding & Initialization',
+                summary: 'Houses sample dataset files and the initialization script to quickly populate MongoDB with realistic vacation stays.',
+                responsibilities: [
+                    'Provides initial mock property listings for local development',
+                    'Resets or seeds the database collection via node init/index.js',
+                    'Ensures new developers have immediate visual data to test with'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'models',
+                type: 'folder',
+                role: 'Mongoose Data Models',
+                summary: 'Defines the MongoDB document schemas and relationships for the application.',
+                responsibilities: [
+                    'Listing schema: title, description, image, price, location, country, owner, and reviews array',
+                    'Review schema: comment, rating (1–5), createdAt, and author reference',
+                    'User schema: email, username, and authentication plugin integration'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'public',
+                type: 'folder',
+                role: 'Static Frontend Assets',
+                summary: 'Serves static stylesheets, client-side JavaScript, and local assets directly through Express static middleware.',
+                responsibilities: [
+                    'Stores custom CSS styling for layout, cards, and responsive design',
+                    'Includes client-side JS for form validation and interactive UI elements',
+                    'Serves static images, icons, and rating widget assets'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'routes',
+                type: 'folder',
+                role: 'Express Routing Layer',
+                summary: 'Maps incoming HTTP requests to their corresponding middleware chains and controller actions.',
+                responsibilities: [
+                    'Organizes RESTful endpoints into modular routers (listings, reviews, users)',
+                    'Attaches authentication, ownership, and Joi validation middleware per route',
+                    'Supports nested routing for reviews (e.g., /listings/:id/reviews)'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'utils',
+                type: 'folder',
+                role: 'Shared Helper Utilities',
+                summary: 'Provides reusable helper classes and wrappers to keep controllers and routes clean.',
+                responsibilities: [
+                    'Custom ExpressError class for standardized HTTP status codes and messages',
+                    'wrapAsync higher-order function to catch rejected promises in async routes',
+                    'Prevents repetitive try/catch boilerplate across controllers'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'views',
+                type: 'folder',
+                role: 'EJS Presentation Templates',
+                summary: 'Contains all server-rendered EJS templates, shared layouts, navigation bars, flash messages, and error pages.',
+                responsibilities: [
+                    'Renders dynamic HTML pages for listing index, show details, create, and edit forms',
+                    'Uses layout boilerplates and reusable partials (navbar, footer, flash)',
+                    'Includes conditional UI guards (e.g., edit/delete buttons and reviews length checks)'
+                ],
+                commitNote: 'Fix reviews length typo and show page guards',
+                time: '10 hours ago'
+            },
+            {
+                name: '.gitignore',
+                type: 'file',
+                role: 'Git Exclusion Rules',
+                summary: 'Specifies intentionally untracked files that Git should ignore.',
+                responsibilities: [
+                    'Excludes node_modules/ to keep the repository lightweight',
+                    'Protects sensitive .env files and API keys from being committed',
+                    'Ignores OS-specific metadata and temporary log files'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'app.js',
+                type: 'file',
+                role: 'Application Entry Point',
+                summary: 'Bootstraps the Express server, configures middleware, connects to MongoDB, and mounts all routers.',
+                responsibilities: [
+                    'Connects to MongoDB using Mongoose and environment configuration',
+                    'Configures EJS view engine, session store, flash messages, and Passport auth',
+                    'Mounts listing, review, and user routers plus centralized error-handling middleware'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'app.txt',
+                type: 'file',
+                role: 'Project Notes / Reference Copy',
+                summary: 'Plain-text reference or backup copy of application setup notes and code snippets.',
+                responsibilities: [
+                    'Serves as a quick scratchpad or backup reference for app.js configuration',
+                    'Useful for documentation and learning checkpoints during development'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'cloudConfig.js',
+                type: 'file',
+                role: 'Cloudinary Storage Configuration',
+                summary: 'Integrates Cloudinary and Multer to handle cloud-based property image uploads.',
+                responsibilities: [
+                    'Configures Cloudinary SDK with CLOUD_NAME, CLOUD_API_KEY, and CLOUD_API_SECRET',
+                    'Sets up CloudinaryStorage for Multer with allowed image formats',
+                    'Streams uploaded property photos directly to cloud storage'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'middleware.js',
+                type: 'file',
+                role: 'Custom Express Middleware',
+                summary: 'Centralizes authentication, authorization, ownership checks, and Joi schema validation.',
+                responsibilities: [
+                    'isLoggedIn: protects private routes and stores return-to URL',
+                    'isOwner / isReviewAuthor: ensures only creators can edit or delete resources',
+                    'validateListing / validateReview: validates req.body payloads before database writes'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'package-lock.json',
+                type: 'file',
+                role: 'Dependency Lockfile',
+                summary: 'Locks the exact resolved versions of all installed npm packages and their sub-dependencies.',
+                responsibilities: [
+                    'Guarantees reproducible installs across different machines and deployments',
+                    'Records package integrity hashes for security verification'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'package.json',
+                type: 'file',
+                role: 'Project Manifest & Dependencies',
+                summary: 'Defines project metadata, scripts, and all required runtime dependencies.',
+                responsibilities: [
+                    'Lists core packages: express, mongoose, ejs, joi, cloudinary, multer, etc.',
+                    'Provides project entry point and npm script definitions'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'schema.js',
+                type: 'file',
+                role: 'Server-Side Validation Schemas',
+                summary: 'Defines Joi validation rules to verify incoming form data before it reaches MongoDB.',
+                responsibilities: [
+                    'Enforces required fields, valid price ranges (>= 0), and string types for listings',
+                    'Validates review ratings (1 to 5) and required comment text',
+                    'Prevents malformed or incomplete requests from corrupting database records'
+                ],
+                commitNote: 'Add Project Files',
+                time: '11 hours ago'
+            },
+            {
+                name: 'README.md',
+                type: 'file',
+                role: 'Project Documentation',
+                summary: 'Provides an overview of Aura Stays, features, folder structure, tech stack, and setup instructions.',
+                responsibilities: [
+                    'Onboards new contributors and users quickly',
+                    'Documents required environment variables and startup commands',
+                    'Can be exported directly from this interactive app using the button above'
+                ],
+                commitNote: 'Interactive README ready',
+                time: 'Just now'
+            }
+        ];
+
+        const stackItems = [
+            { name: 'Node.js', category: 'Backend', icon: 'cpu', desc: 'Asynchronous JavaScript runtime powering the server.' },
+            { name: 'Express.js', category: 'Backend', icon: 'server', desc: 'Fast, minimalist web framework handling RESTful routing and middleware.' },
+            { name: 'MVC Architecture', category: 'Backend', icon: 'layout-template', desc: 'Clean separation of Models, Views, and Controllers for maintainability.' },
+            { name: 'EJS Templates', category: 'Frontend', icon: 'code-2', desc: 'Embedded JavaScript templating for dynamic server-side HTML rendering.' },
+            { name: 'Responsive CSS & JS', category: 'Frontend', icon: 'smartphone', desc: 'Custom stylesheets and client-side validation scripts in public/.' },
+            { name: 'Flash Feedback', category: 'Frontend', icon: 'bell', desc: 'Contextual success and error notifications rendered cleanly in views.' },
+            { name: 'MongoDB', category: 'Database & Storage', icon: 'database', desc: 'Flexible NoSQL document database storing listings, users, and reviews.' },
+            { name: 'Mongoose ODM', category: 'Database & Storage', icon: 'git-merge', desc: 'Schema modeling, population, and query abstraction over MongoDB.' },
+            { name: 'Cloudinary & Multer', category: 'Database & Storage', icon: 'cloud-upload', desc: 'Cloud-hosted image uploads and CDN delivery via cloudConfig.js.' },
+            { name: 'Joi Validation', category: 'Security & Middleware', icon: 'shield-check', desc: 'Strict server-side payload validation defined in schema.js.' },
+            { name: 'Auth & Ownership Guards', category: 'Security & Middleware', icon: 'lock', desc: 'Protected routes and resource ownership checks via middleware.js.' },
+            { name: 'Session Management', category: 'Security & Middleware', icon: 'key-round', desc: 'Secure user sessions powered by environment-based secret keys.' }
+        ];
+
+        const stackCategories = ['All', 'Backend', 'Frontend', 'Database & Storage', 'Security & Middleware'];
+
+        const envVariables = [
+            { key: 'PORT', value: '8080', label: 'Server Port', enabled: true, desc: 'Local port for Express server' },
+            { key: 'MONGO_URI', value: 'mongodb://127.0.0.1:27017/aura-stays', label: 'MongoDB Connection URI', enabled: true, desc: 'Local or MongoDB Atlas URL' },
+            { key: 'SESSION_SECRET', value: 'your_super_secret_session_key', label: 'Session Secret', enabled: true, desc: 'Secret for signing session cookies' },
+            { key: 'CLOUD_NAME', value: 'your_cloudinary_cloud_name', label: 'Cloudinary Cloud Name', enabled: true, desc: 'Required for image uploads' },
+            { key: 'CLOUD_API_KEY', value: 'your_cloudinary_api_key', label: 'Cloudinary API Key', enabled: true, desc: 'Cloudinary API authentication key' },
+            { key: 'CLOUD_API_SECRET', value: 'your_cloudinary_api_secret', label: 'Cloudinary API Secret', enabled: true, desc: 'Cloudinary API secret token' }
+        ];
+
+        // ============================================================
+        // 2. THEME TOGGLE
+        // ============================================================
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            localStorage.setItem('aura-theme', html.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        // Load saved theme preference
+        if (localStorage.getItem('aura-theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+        }
+
+        // ============================================================
+        // 3. FILE EXPLORER RENDERING
+        // ============================================================
+        let selectedItemName = 'controllers';
+
+        function renderFileTree() {
+            const listEl = document.getElementById('fileTreeList');
+            listEl.innerHTML = repoItems.map(item => {
+                const isActive = item.name === selectedItemName;
+                const iconName = item.type === 'folder' ? 'folder' : 'file-code-2';
+                const iconColor = item.type === 'folder'
+                    ? 'text-blue-500 fill-blue-500/20'
+                    : 'text-slate-400 dark:text-gh-muted';
+
+                return `
+                    <li>
+                        <button onclick="selectRepoItem('${item.name}')" class="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors ${isActive ? 'bg-indigo-50 dark:bg-indigo-500/15 border-l-2 border-indigo-500' : 'hover:bg-slate-50 dark:hover:bg-gh-bg/50 border-l-2 border-transparent'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${iconColor}"></i>
+                                <span class="font-mono text-xs sm:text-sm truncate ${isActive ? 'font-semibold text-indigo-700 dark:text-indigo-300' : 'text-slate-800 dark:text-gh-text'}">${item.name}${item.type === 'folder' ? '/' : ''}</span>
+                            </div>
+                            <span class="hidden sm:inline text-xs text-slate-400 dark:text-gh-muted shrink-0">${item.time}</span>
+                        </button>
+                    </li>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function selectRepoItem(name) {
+            selectedItemName = name;
+            renderFileTree();
+            const item = repoItems.find(i => i.name === name);
+            if (!item) return;
+
+            const panel = document.getElementById('fileDetailPanel');
+            const badgeColor = item.type === 'folder'
+                ? 'bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300 border-blue-200 dark:border-blue-500/30'
+                : 'bg-slate-100 text-slate-700 dark:bg-slate-700/50 dark:text-slate-200 border-slate-200 dark:border-slate-600';
+
+            panel.innerHTML = `
+                <div class="animate-fade-in space-y-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 dark:border-gh-border pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl ${item.type === 'folder' ? 'bg-blue-500/10 text-blue-500' : 'bg-slate-500/10 text-slate-500 dark:text-slate-300'} flex items-center justify-center">
+                                <i data-lucide="${item.type === 'folder' ? 'folder-open' : 'file-text'}" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-mono text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                                    ${item.name}${item.type === 'folder' ? '/' : ''}
+                                </h3>
+                                <p class="text-xs sm:text-sm text-indigo-600 dark:text-indigo-400 font-medium">${item.role}</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeColor} uppercase tracking-wide">
+                            ${item.type}
+                        </span>
+                    </div>
+
+                    <p class="text-sm sm:text-base text-slate-700 dark:text-gh-text leading-relaxed">
+                        ${item.summary}
+                    </p>
+
+                    <div>
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gh-muted mb-3">
+                            Key Responsibilities
+                        </h4>
+                        <ul class="space-y-2.5">
+                            ${item.responsibilities.map(r => `
+                                <li class="flex items-start gap-2.5 text-sm text-slate-700 dark:text-gh-text">
+                                    <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
+                                    <span>${r}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-200 dark:border-gh-border flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-gh-muted">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="git-commit-horizontal" class="w-4 h-4"></i>
+                            <span>Latest note: <strong class="text-slate-700 dark:text-gh-text font-medium">${item.commitNote}</strong></span>
+                        </div>
+                        <span>${item.time}</span>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // ============================================================
+        // 4. TECH STACK FILTERING
+        // ============================================================
+        let activeStackCategory = 'All';
+
+        function renderStackTabs() {
+            const container = document.getElementById('stackFilterTabs');
+            container.innerHTML = stackCategories.map(cat => {
+                const isActive = cat === activeStackCategory;
+                return `
+                    <button onclick="setStackCategory('${cat}')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${isActive ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm' : 'bg-white dark:bg-gh-surface border border-slate-200 dark:border-gh-border text-slate-600 dark:text-gh-muted hover:text-slate-900 dark:hover:text-white'}">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setStackCategory(cat) {
+            activeStackCategory = cat;
+            renderStackTabs();
+            renderStackCards();
+        }
+
+        function renderStackCards() {
+            const grid = document.getElementById('stackCardsGrid');
+            const filtered = activeStackCategory === 'All'
+                ? stackItems
+                : stackItems.filter(i => i.category === activeStackCategory);
+
+            grid.innerHTML = filtered.map(item => `
+                <div class="animate-fade-in rounded-xl border border-slate-200 dark:border-gh-border bg-white dark:bg-gh-surface p-5 shadow-sm hover:border-indigo-400/60 dark:hover:border-indigo-500/60 transition-colors">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="w-9 h-9 rounded-lg bg-slate-100 dark:bg-gh-bg flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                            <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-gh-bg text-slate-600 dark:text-gh-muted border border-slate-200 dark:border-gh-border">
+                            ${item.category}
+                        </span>
+                    </div>
+                    <h3 class="font-semibold text-slate-900 dark:text-white mb-1">${item.name}</h3>
+                    <p class="text-sm text-slate-600 dark:text-gh-muted leading-relaxed">${item.desc}</p>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // ============================================================
+        // 5. LIVE .ENV BUILDER
+        // ============================================================
+        function renderEnvBuilder() {
+            const togglesEl = document.getElementById('envToggles');
+            togglesEl.innerHTML = envVariables.map((v, idx) => `
+                <label class="flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${v.enabled ? 'border-emerald-300 dark:border-emerald-500/40 bg-emerald-50/50 dark:bg-emerald-500/10' : 'border-slate-200 dark:border-gh-border bg-slate-50/50 dark:bg-gh-bg/40'}">
+                    <input type="checkbox" ${v.enabled ? 'checked' : ''} onchange="toggleEnvVar(${idx})" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                    <div class="min-w-0">
+                        <div class="font-mono text-xs font-semibold text-slate-900 dark:text-white truncate">${v.key}</div>
+                        <div class="text-xs text-slate-500 dark:text-gh-muted">${v.desc}</div>
+                    </div>
+                </label>
+            `).join('');
+
+            updateEnvPreview();
+        }
+
+        function toggleEnvVar(idx) {
+            envVariables[idx].enabled = !envVariables[idx].enabled;
+            renderEnvBuilder();
+        }
+
+        function getEnvText() {
+            const active = envVariables.filter(v => v.enabled);
+            if (active.length === 0) return '# Toggle variables above to generate your .env file';
+            return active.map(v => `${v.key}=${v.value}`).join('\n');
+        }
+
+        function updateEnvPreview() {
+            document.getElementById('envPreview').textContent = getEnvText();
+        }
+
+        function copyEnvContent() {
+            copyText(getEnvText(), '.env file copied to clipboard!');
+        }
+
+        // ============================================================
+        // 6. README.MD GENERATOR & EXPORT MODAL
+        // ============================================================
+        function generateReadmeMarkdown() {
+            return `# Aura Stays
+
+**Aura Stays** is a full-stack vacation rental and stay booking web application built with Node.js, Express, MongoDB, and EJS. It follows the MVC (Model-View-Controller) architecture and allows users to discover, list, review, and manage unique accommodations.
+
+## Features
+
+- **Browse & Explore Listings:** View detailed property listings with pricing, location details, and cloud-hosted images.
+- **Listing Management (CRUD):** Authenticated users can create, edit, and delete their own property listings.
+- **Reviews & Ratings:** Leave reviews and star ratings on listings with ownership protection.
+- **Cloud Image Uploads:** Integrated with Cloudinary via \`cloudConfig.js\`.
+- **Authentication & Authorization:** Protected routes and ownership guards handled via \`middleware.js\`.
+- **Server-Side Validation:** Request payloads validated with Joi in \`schema.js\`.
+- **Database Seeding:** Populate sample listings quickly using \`init/\`.
+
+## Project Structure
+
+\`\`\`
+aura-stays/
+├── controllers/      # Route handler logic (listings, reviews, users)
+├── init/             # Database initialization and sample seed data
+├── models/           # Mongoose schemas and database models
+├── public/           # Static assets (CSS stylesheets, client-side JS, images)
+├── routes/           # Express route definitions
+├── utils/            # Helper utilities (error handling wrappers)
+├── views/            # EJS templates and layouts
+├── .gitignore        # Ignored files and directories
+├── app.js            # Main application entry point
+├── app.txt           # Project notes / reference copy
+├── cloudConfig.js    # Cloudinary configuration for file uploads
+├── middleware.js     # Custom authentication, authorization, and validation middleware
+├── package-lock.json # Locked dependency tree
+├── package.json      # Project metadata and dependencies
+└── schema.js         # Server-side Joi validation schemas
+\`\`\`
+
+## Tech Stack
+
+- **Backend:** Node.js, Express.js
+- **Database:** MongoDB, Mongoose
+- **Frontend:** EJS, HTML5, CSS3, JavaScript
+- **Image Hosting:** Cloudinary & Multer
+- **Validation:** Joi
+
+## Getting Started
+
+1. **Clone the repository:**
+   \`\`\`bash
+   git clone https://github.com/kabir-madaan/aura-stays.git
+   cd aura-stays
+   \`\`\`
+
+2. **Install dependencies:**
+   \`\`\`bash
+   npm install
+   \`\`\`
+
+3. **Configure environment variables:**
+   Create a \`.env\` file in the root directory:
+   \`\`\`env
+${getEnvText()}
+   \`\`\`
+
+4. **Seed the database (Optional):**
+   \`\`\`bash
+   node init/index.js
+   \`\`\`
+
+5. **Start the server:**
+   \`\`\`bash
+   node app.js
+   \`\`\`
+
+## Author
+
+- **Kabir Madaan**
+`;
+        }
+
+        function openExportModal() {
+            const modal = document.getElementById('exportModal');
+            document.getElementById('markdownExportText').textContent = generateReadmeMarkdown();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeExportModal() {
+            const modal = document.getElementById('exportModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyReadmeMarkdown() {
+            copyText(generateReadmeMarkdown(), 'README.md markdown copied!');
+        }
+
+        function downloadReadmeFile() {
+            const content = generateReadmeMarkdown();
+            const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'README.md';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloading README.md...');
+        }
+
+        // ============================================================
+        // 7. CLIPBOARD & TOAST UTILITIES
+        // ============================================================
+        let toastTimer = null;
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2500);
+        }
+
+        function copyText(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg || 'Copied to clipboard!');
+            } catch (err) {
+                showToast('Unable to copy automatically.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('exportModal').addEventListener('click', (e) => {
+            if (e.target.id === 'exportModal') closeExportModal();
+        });
+
+        // ============================================================
+        // 8. INITIALIZATION
+        // ============================================================
+        window.onload = function () {
+            renderFileTree();
+            selectRepoItem('controllers');
+            renderStackTabs();
+            renderStackCards();
+            renderEnvBuilder();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
